@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>রমজান কম্পিউটার এন্ড ডিজিটাল সার্ভিস হাব - ম্যানেজমেন্ট সফটওয়্যার</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root{
+    --bg:#121212;
+    --card:#1e1e1e;
+    --card2:#252525;
+    --accent:#00adb5;
+    --accent-dark:#00838a;
+    --text:#e8e8e8;
+    --muted:#9aa0a6;
+    --border:#2e2e2e;
+    --danger:#e05252;
+    --success:#3ecf6e;
+    --warning:#e0a552;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Segoe UI', 'Noto Sans Bengali', Arial, sans-serif;
+    min-height:100vh;
+  }
+  a{color:var(--accent);}
+
+  /* ---------- Top Bar ---------- */
+  header.topbar{
+    background:linear-gradient(180deg, #171717, #121212);
+    border-bottom:2px solid var(--accent);
+    padding:14px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .shop-brand{display:flex;align-items:center;gap:12px;}
+  .shop-logo{
+    width:44px;height:44px;border-radius:8px;
+    background:var(--accent);
+    color:#0a0a0a;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:bold;font-size:20px;
+  }
+  .shop-name{font-size:18px;font-weight:700;color:#fff;}
+  .shop-sub{font-size:12px;color:var(--muted);}
+  .topbar-right{font-size:13px;color:var(--muted);text-align:right;}
+  .topbar-right span{color:var(--accent);font-weight:600;}
+
+  /* ---------- Tabs ---------- */
+  nav.tabs{
+    display:flex;
+    gap:6px;
+    background:#161616;
+    padding:8px 16px;
+    border-bottom:1px solid var(--border);
+    flex-wrap:wrap;
+    position:sticky;
+    top:0;
+    z-index:50;
+  }
+  nav.tabs button{
+    background:transparent;
+    border:1px solid transparent;
+    color:var(--muted);
+    padding:9px 16px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:14px;
+    font-weight:600;
+    transition:.15s;
+  }
+  nav.tabs button:hover{background:var(--card2);color:var(--text);}
+  nav.tabs button.active{
+    background:var(--accent);
+    color:#062022;
+  }
+
+  main{padding:20px;max-width:1300px;margin:0 auto;}
+  .tabpage{display:none;animation:fadein .2s;}
+  .tabpage.active{display:block;}
+  @keyframes fadein{from{opacity:0;}to{opacity:1;}}
+
+  /* ---------- Dashboard cards ---------- */
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:16px;
+    margin-bottom:22px;
+  }
+  @media(max-width:900px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:520px){.stat-grid{grid-template-columns:1fr;}}
+  .stat-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:16px 18px;
+    border-top:3px solid var(--accent);
+  }
+  .stat-card.due{border-top-color:var(--warning);}
+  .stat-card.expense{border-top-color:var(--danger);}
+  .stat-card.cash{border-top-color:var(--success);}
+  .stat-label{font-size:13px;color:var(--muted);margin-bottom:6px;}
+  .stat-value{font-size:24px;font-weight:700;color:#fff;}
+  .stat-value small{font-size:14px;color:var(--muted);font-weight:400;}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:18px;
+    margin-bottom:20px;
+  }
+  .card h2{
+    margin:0 0 16px;
+    font-size:16px;
+    color:var(--accent);
+    border-bottom:1px solid var(--border);
+    padding-bottom:10px;
+  }
+
+  /* ---------- Forms ---------- */
+  .form-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+  }
+  @media(max-width:900px){.form-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:560px){.form-grid{grid-template-columns:1fr;}}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{font-size:13px;color:var(--muted);}
+  .field input, .field select, .field textarea{
+    background:#161616;
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:9px 10px;
+    border-radius:6px;
+    font-size:14px;
+    font-family:inherit;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:none;
+    border-color:var(--accent);
+  }
+  .field.readonly input{color:var(--warning);font-weight:600;}
+
+  .btn{
+    background:var(--accent);
+    color:#062022;
+    border:none;
+    padding:10px 18px;
+    border-radius:6px;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    transition:.15s;
+  }
+  .btn:hover{background:var(--accent-dark);}
+  .btn.secondary{background:var(--card2);color:var(--text);border:1px solid var(--border);}
+  .btn.secondary:hover{border-color:var(--accent);}
+  .btn.danger{background:var(--danger);color:#fff;}
+  .btn.small{padding:6px 10px;font-size:12px;}
+  .btn:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+
+  .actions-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+
+  /* ---------- Tables ---------- */
+  .table-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:700px;}
+  thead th{
+    background:#161616;
+    color:var(--muted);
+    text-align:right;
+    padding:10px 8px;
+    border-bottom:2px solid var(--border);
+    white-space:nowrap;
+  }
+  thead th:first-child, tbody td:first-child{text-align:right;}
+  tbody td{
+    padding:9px 8px;
+    border-bottom:1px solid var(--border);
+    text-align:right;
+    white-space:nowrap;
+  }
+  tbody tr:hover{background:#1a1a1a;}
+  .tag{
+    display:inline-block;
+    padding:2px 8px;
+    border-radius:20px;
+    font-size:11px;
+    background:var(--card2);
+    border:1px solid var(--border);
+  }
+  .tag.paid{color:var(--success);border-color:var(--success);}
+  .tag.due{color:var(--warning);border-color:var(--warning);}
+  .muted{color:var(--muted);font-size:12px;}
+  .empty-row{text-align:center;color:var(--muted);padding:30px !important;}
+
+  /* ---------- Wallet ---------- */
+  .wallet-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:16px;
+    margin-bottom:20px;
+  }
+  @media(max-width:900px){.wallet-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:520px){.wallet-grid{grid-template-columns:1fr;}}
+  .wallet-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:16px;
+    text-align:center;
+  }
+  .wallet-icon{font-size:26px;margin-bottom:6px;}
+  .wallet-name{font-size:13px;color:var(--muted);}
+  .wallet-balance{font-size:22px;font-weight:700;margin:6px 0;color:#fff;}
+
+  footer.page-footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    padding:24px 10px;
+  }
+
+  .badge-count{
+    background:var(--accent);
+    color:#062022;
+    border-radius:20px;
+    padding:1px 8px;
+    font-size:11px;
+    margin-right:6px;
+  }
+
+  /* ---------- Work Orders ---------- */
+  .tag.urgent{color:var(--danger);border-color:var(--danger);}
+  .tag.normal{color:var(--muted);border-color:var(--border);}
+  .tag.done{color:var(--success);border-color:var(--success);}
+  .tag.pending{color:var(--warning);border-color:var(--warning);}
+  tr.order-done td{opacity:.55;}
+  tr.order-done .order-desc{text-decoration:line-through;}
+  .order-check{
+    width:20px;height:20px;
+    accent-color:var(--accent);
+    cursor:pointer;
+  }
+  .order-filter-btns{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+  .order-filter-btns button{
+    background:var(--card2);
+    border:1px solid var(--border);
+    color:var(--muted);
+    padding:7px 14px;
+    border-radius:20px;
+    font-size:12.5px;
+    cursor:pointer;
+    font-weight:600;
+  }
+  .order-filter-btns button.active{
+    background:var(--accent);
+    color:#062022;
+    border-color:var(--accent);
+  }
+  .stat-card.pending{border-top-color:var(--warning);}
+
+  /* ---------- Google Drive Sync ---------- */
+  .drive-status{
+    display:flex;align-items:center;gap:8px;
+    font-size:13.5px;margin-bottom:14px;
+    padding:10px 14px;
+    background:#161616;
+    border:1px solid var(--border);
+    border-radius:8px;
+  }
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex-shrink:0;}
+  .dot.online{background:var(--success);box-shadow:0 0 6px var(--success);}
+  .dot.offline{background:var(--danger);}
+  .dot.syncing{background:var(--warning);animation:pulse 1s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+  .steps-box{
+    background:#161616;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:14px 18px;
+    font-size:13px;
+    color:var(--muted);
+    line-height:1.9;
+    margin-bottom:16px;
+  }
+  .steps-box b{color:var(--text);}
+  .steps-box a{color:var(--accent);}
+
+  /* ---------- Print Invoice ---------- */
+  .invoice-box{
+    width:340px;
+    font-family:'Courier New', monospace;
+    color:#000;
+    background:#fff;
+    padding:14px;
+  }
+  .invoice-box h2{margin:0;font-size:16px;text-align:center;}
+  .invoice-box .center{text-align:center;}
+  .invoice-box hr{border:none;border-top:1px dashed #000;margin:8px 0;}
+  .invoice-box table{width:100%;font-size:12px;border-collapse:collapse;}
+  .invoice-box td{padding:2px 0;}
+  .invoice-box .right{text-align:right;}
+
+  select option{background:#161616;}
+
+  ::-webkit-scrollbar{height:8px;width:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+
+  .toast{
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    background:var(--accent);
+    color:#062022;
+    padding:12px 22px;
+    border-radius:8px;
+    font-weight:600;
+    font-size:14px;
+    box-shadow:0 4px 14px rgba(0,0,0,.4);
+    z-index:999;
+    opacity:0;
+    transition:opacity .25s, transform .25s;
+    pointer-events:none;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+
+  .inline-flex{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .search-box{
+    background:#161616;
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:8px 12px;
+    border-radius:6px;
+    font-size:13px;
+    min-width:220px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="shop-brand">
+    <div class="shop-logo">র</div>
+    <div>
+      <div class="shop-name">রমজান কম্পিউটার এন্ড ডিজিটাল সার্ভিস হাব</div>
+      <div class="shop-sub">প্রোপ্রা: মোঃ রমজান আলী | ইসলামনগর বাজার, সিংগাইর, মানিকগঞ্জ | ০১৯৯২৮১০৯৪৭</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    আজকের তারিখ: <span id="todayDateDisplay"></span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button data-tab="dashboard" class="active">📊 ড্যাশবোর্ড</button>
+  <button data-tab="entry">🧾 সার্ভিস এন্ট্রি</button>
+  <button data-tab="orders">📋 কাজের অর্ডার তালিকা <span class="badge-count" id="navOrderBadge" style="display:none;">০</span></button>
+  <button data-tab="wallet">👛 ডিজিটাল ওয়ালেট</button>
+  <button data-tab="expense">📦 খরচ ও স্টক</button>
+  <button data-tab="backup">💾 ব্যাকআপ</button>
+</nav>
+
+<main>
+
+  <!-- ================= DASHBOARD ================= -->
+  <div class="tabpage active" id="tab-dashboard">
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">আজকের মোট বিক্রি</div>
+        <div class="stat-value" id="statTodaySale">৳ ০</div>
+      </div>
+      <div class="stat-card cash">
+        <div class="stat-label">আজকের নগদ আদায়</div>
+        <div class="stat-value" id="statTodayCash">৳ ০</div>
+      </div>
+      <div class="stat-card due">
+        <div class="stat-label">মোট বাকি (ডিউ)</div>
+        <div class="stat-value" id="statTotalDue">৳ ০</div>
+      </div>
+      <div class="stat-card expense">
+        <div class="stat-label">আজকের মোট খরচ</div>
+        <div class="stat-value" id="statTodayExpense">৳ ০</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>সাম্প্রতিক সার্ভিস এন্ট্রি সমূহ</h2>
+      <div class="inline-flex" style="margin-bottom:12px;">
+        <input type="text" class="search-box" id="dashSearch" placeholder="নাম, মোবাইল বা বিবরণ দিয়ে খুঁজুন...">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>তারিখ</th><th>কাস্টমার</th><th>মোবাইল</th><th>সেবা</th>
+              <th>মোট বিল</th><th>পরিশোধ</th><th>বাকি</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th>
+            </tr>
+          </thead>
+          <tbody id="dashboardTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SERVICE ENTRY ================= -->
+  <div class="tabpage" id="tab-entry">
+    <div class="card">
+      <h2>নতুন সার্ভিস / কাস্টমার এন্ট্রি</h2>
+      <form id="serviceForm">
+        <div class="form-grid">
+          <div class="field">
+            <label>কাস্টমারের নাম *</label>
+            <input type="text" id="custName" required placeholder="যেমন: করিম উদ্দিন">
+          </div>
+          <div class="field">
+            <label>মোবাইল নম্বর</label>
+            <input type="text" id="custMobile" placeholder="01XXXXXXXXX">
+          </div>
+          <div class="field">
+            <label>সেবার ধরণ *</label>
+            <select id="serviceType" required>
+              <option value="অনলাইন আবেদন">অনলাইন আবেদন</option>
+              <option value="ছবি ও ডকুমেন্ট প্রিন্ট">ছবি ও ডকুমেন্ট প্রিন্ট</option>
+              <option value="ফটোকপি">ফটোকপি</option>
+              <option value="রিচার্জ/বিল পে">রিচার্জ/বিল পে</option>
+              <option value="গ্যাজেট বিক্রি">গ্যাজেট বিক্রি</option>
+              <option value="অন্যান্য">অন্যান্য</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column:span 3;">
+            <label>কাজের বিবরণ</label>
+            <textarea id="workDesc" rows="2" placeholder="যেমন: পাসপোর্ট ফরম পূরণ + ৪ কপি ছবি প্রিন্ট"></textarea>
+          </div>
+          <div class="field">
+            <label>মোট বিল (৳) *</label>
+            <input type="number" id="totalBill" required min="0" step="1" placeholder="০">
+          </div>
+          <div class="field">
+            <label>নগদ পরিশোধ (৳)</label>
+            <input type="number" id="cashPaid" min="0" step="1" placeholder="০">
+          </div>
+          <div class="field readonly">
+            <label>বাকি (Due) (৳)</label>
+            <input type="text" id="dueAmount" readonly value="০">
+          </div>
+          <div class="field">
+            <label>পেমেন্ট মেথড</label>
+            <select id="paymentMethod">
+              <option value="cash">ক্যাশ</option>
+              <option value="bkash">বিকাশ</option>
+              <option value="nagad">নগদ (মোবাইল ব্যাংকিং)</option>
+              <option value="rocket">রকেট</option>
+              <option value="none">পরিশোধ হয়নি</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions-row">
+          <button type="submit" class="btn">➕ এন্ট্রি সংরক্ষণ করুন</button>
+          <button type="reset" class="btn secondary">রিসেট</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>সকল সার্ভিস এন্ট্রি (<span id="entryCount">০</span> টি)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>তারিখ</th><th>কাস্টমার</th><th>মোবাইল</th><th>সেবা</th><th>বিবরণ</th>
+              <th>মোট বিল</th><th>পরিশোধ</th><th>বাকি</th><th>মেথড</th><th>অ্যাকশন</th>
+            </tr>
+          </thead>
+          <tbody id="allEntriesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= WORK ORDERS ================= -->
+  <div class="tabpage" id="tab-orders">
+    <div class="card">
+      <h2>নতুন কাজের অর্ডার যুক্ত করুন</h2>
+      <p class="muted" style="margin-top:-8px;">যে কাজগুলো আজ বা পরে সম্পন্ন করতে হবে, তার তালিকা এখানে রাখুন — কাজ শেষ হলে টিক দিয়ে সম্পন্ন করুন।</p>
+      <form id="orderForm">
+        <div class="form-grid">
+          <div class="field">
+            <label>গ্রাহকের নাম</label>
+            <input type="text" id="orderCustName" placeholder="যেমন: রহিম মিয়া">
+          </div>
+          <div class="field">
+            <label>মোবাইল নম্বর</label>
+            <input type="text" id="orderMobile" placeholder="01XXXXXXXXX">
+          </div>
+          <div class="field">
+            <label>জমা দেওয়ার তারিখ</label>
+            <input type="date" id="orderDeliveryDate">
+          </div>
+          <div class="field" style="grid-column:span 2;">
+            <label>কাজের বিবরণ *</label>
+            <input type="text" id="orderDesc" required placeholder="যেমন: ৫টি ছবি এডিট করে প্রিন্ট করে দিতে হবে">
+          </div>
+          <div class="field">
+            <label>অগ্রাধিকার</label>
+            <select id="orderPriority">
+              <option value="normal">সাধারণ</option>
+              <option value="urgent">জরুরি</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions-row">
+          <button type="submit" class="btn">➕ অর্ডার যুক্ত করুন</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>কাজের অর্ডার তালিকা</h2>
+      <div class="order-filter-btns" id="orderFilterBtns">
+        <button data-filter="all" class="active">সকল</button>
+        <button data-filter="pending">বাকি আছে</button>
+        <button data-filter="urgent">জরুরি</button>
+        <button data-filter="done">সম্পন্ন হয়েছে</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>✓</th><th>যুক্ত হয়েছে</th><th>গ্রাহক</th><th>মোবাইল</th>
+              <th>কাজের বিবরণ</th><th>জমার তারিখ</th><th>অগ্রাধিকার</th><th>অবস্থা</th><th>অ্যাকশন</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= WALLET ================= -->
+  <div class="tabpage" id="tab-wallet">
+    <div class="wallet-grid">
+      <div class="wallet-card">
+        <div class="wallet-icon">💵</div>
+        <div class="wallet-name">ক্যাশ বাক্স</div>
+        <div class="wallet-balance" id="balCash">৳ ০</div>
+      </div>
+      <div class="wallet-card">
+        <div class="wallet-icon">📱</div>
+        <div class="wallet-name">বিকাশ</div>
+        <div class="wallet-balance" id="balBkash">৳ ০</div>
+      </div>
+      <div class="wallet-card">
+        <div class="wallet-icon">📲</div>
+        <div class="wallet-name">নগদ</div>
+        <div class="wallet-balance" id="balNagad">৳ ০</div>
+      </div>
+      <div class="wallet-card">
+        <div class="wallet-icon">🚀</div>
+        <div class="wallet-name">রকেট</div>
+        <div class="wallet-balance" id="balRocket">৳ ০</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>ম্যানুয়াল ওয়ালেট ট্রানজেকশন (ক্যাশ ইন / ক্যাশ আউট)</h2>
+      <form id="walletForm">
+        <div class="form-grid">
+          <div class="field">
+            <label>মেথড</label>
+            <select id="walletMethod">
+              <option value="cash">ক্যাশ বাক্স</option>
+              <option value="bkash">বিকাশ</option>
+              <option value="nagad">নগদ</option>
+              <option value="rocket">রকেট</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>ধরণ</label>
+            <select id="walletType">
+              <option value="in">টাকা যোগ (Cash In)</option>
+              <option value="out">টাকা উত্তোলন (Cash Out)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>পরিমাণ (৳)</label>
+            <input type="number" id="walletAmount" min="1" step="1" required>
+          </div>
+          <div class="field" style="grid-column:span 2;">
+            <label>নোট / কারণ</label>
+            <input type="text" id="walletNote" placeholder="যেমন: বিকাশ এজেন্ট থেকে ক্যাশ আউট">
+          </div>
+        </div>
+        <div class="actions-row">
+          <button type="submit" class="btn">💾 সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>ওয়ালেট ট্রানজেকশন হিস্টোরি</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>তারিখ</th><th>মেথড</th><th>ধরণ</th><th>পরিমাণ</th><th>নোট</th><th>অ্যাকশন</th></tr></thead>
+          <tbody id="walletTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= EXPENSE & INVENTORY ================= -->
+  <div class="tabpage" id="tab-expense">
+    <div class="card">
+      <h2>দোকানের খরচ এন্ট্রি</h2>
+      <form id="expenseForm">
+        <div class="form-grid">
+          <div class="field">
+            <label>খরচের খাত</label>
+            <select id="expenseCategory">
+              <option value="কাগজ কেনা">কাগজ কেনা</option>
+              <option value="কালি/টোনার কেনা">কালি/টোনার কেনা</option>
+              <option value="দোকান ভাড়া">দোকান ভাড়া</option>
+              <option value="বিদ্যুৎ বিল">বিদ্যুৎ বিল</option>
+              <option value="ইন্টারনেট বিল">ইন্টারনেট বিল</option>
+              <option value="যাতায়াত">যাতায়াত</option>
+              <option value="মেরামত/সার্ভিসিং">মেরামত/সার্ভিসিং</option>
+              <option value="অন্যান্য">অন্যান্য</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>পরিমাণ (৳)</label>
+            <input type="number" id="expenseAmount" min="1" step="1" required>
+          </div>
+          <div class="field">
+            <label>নোট</label>
+            <input type="text" id="expenseNote" placeholder="বিস্তারিত লিখুন">
+          </div>
+        </div>
+        <div class="actions-row">
+          <button type="submit" class="btn">➕ খরচ যোগ করুন</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>খরচের তালিকা</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>তারিখ</th><th>খাত</th><th>পরিমাণ</th><th>নোট</th><th>অ্যাকশন</th></tr></thead>
+          <tbody id="expenseTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>ইনভেন্টরি (স্টক) ম্যানেজমেন্ট</h2>
+      <form id="inventoryForm">
+        <div class="form-grid">
+          <div class="field">
+            <label>আইটেমের নাম</label>
+            <input type="text" id="itemName" placeholder="যেমন: A4 কাগজ (রিম)" required>
+          </div>
+          <div class="field">
+            <label>মজুদ পরিমাণ</label>
+            <input type="number" id="itemQty" min="0" step="1" required>
+          </div>
+          <div class="field">
+            <label>একক</label>
+            <input type="text" id="itemUnit" placeholder="রিম / বোতল / পিস" required>
+          </div>
+          <div class="field">
+            <label>সর্বনিম্ন সতর্কতা সীমা</label>
+            <input type="number" id="itemMin" min="0" step="1" value="5">
+          </div>
+        </div>
+        <div class="actions-row">
+          <button type="submit" class="btn">➕ স্টক আইটেম যোগ/আপডেট করুন</button>
+        </div>
+      </form>
+      <div class="table-wrap" style="margin-top:16px;">
+        <table>
+          <thead><tr><th>আইটেম</th><th>মজুদ</th><th>একক</th><th>সতর্কতা সীমা</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead>
+          <tbody id="inventoryTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= BACKUP ================= -->
+  <div class="tabpage" id="tab-backup">
+    <div class="card">
+      <h2>ডাটা ব্যাকআপ ও পুনরুদ্ধার</h2>
+      <p class="muted">সমস্ত ডাটা (সার্ভিস এন্ট্রি, ওয়ালেট, খরচ, স্টক) ব্রাউজারের LocalStorage-এ সংরক্ষিত থাকে। নিয়মিত এক্সপোর্ট করে ব্যাকআপ ফাইল কম্পিউটারে রেখে দেওয়ার পরামর্শ দেওয়া হচ্ছে, যাতে ব্রাউজারের ডাটা মুছে গেলেও তথ্য হারিয়ে না যায়।</p>
+      <div class="actions-row">
+        <button class="btn" id="exportBtn">⬇️ Export Data (JSON)</button>
+        <label class="btn secondary" style="cursor:pointer;">
+          ⬆️ Import Data
+          <input type="file" id="importFile" accept="application/json" style="display:none;">
+        </label>
+        <button class="btn danger" id="resetAllBtn">🗑️ সকল ডাটা মুছুন</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔗 গুগল ড্রাইভ অটো-ব্যাকআপ</h2>
+      <p class="muted" style="margin-top:-8px;">সংযুক্ত করলে প্রতিটি নতুন এন্ট্রি বা পরিবর্তনের কিছুক্ষণ পর সফটওয়্যারের সম্পূর্ণ ডাটা স্বয়ংক্রিয়ভাবে আপনার গুগল ড্রাইভে একটি ব্যাকআপ ফাইল হিসেবে সেভ হয়ে যাবে।</p>
+
+      <details id="driveSetupSteps">
+        <summary style="cursor:pointer;color:var(--accent);font-weight:600;margin-bottom:10px;">⚙️ প্রথমবার সেটআপ করার নিয়ম (একবার করলেই হবে) — দেখতে ক্লিক করুন</summary>
+        <div class="steps-box">
+          ১) <b>গুরুত্বপূর্ণ:</b> গুগল ড্রাইভ সংযোগ কাজ করার জন্য এই HTML ফাইলটি সরাসরি ডাবল-ক্লিক করে (file://) না খুলে, কোনো ওয়েব ঠিকানা (http/https) থেকে খুলতে হবে — যেমন <b>GitHub Pages</b>-এ আপলোড করে, অথবা কম্পিউটারে ছোট লোকাল সার্ভার চালিয়ে (<b>http://localhost</b>)। গুগল নিরাপত্তার কারণে file:// থেকে সংযোগ অনুমোদন করে না।<br>
+          ২) <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a>-এ গিয়ে একটি নতুন প্রজেক্ট তৈরি করুন।<br>
+          ৩) বাম মেনু থেকে <b>APIs &amp; Services → Library</b>-তে গিয়ে <b>Google Drive API</b> চালু (Enable) করুন।<br>
+          ৪) <b>APIs &amp; Services → OAuth consent screen</b>-এ গিয়ে "External" সিলেক্ট করে আপনার নিজের জিমেইল ঠিকানা "Test users" হিসেবে যুক্ত করুন।<br>
+          ৫) <b>APIs &amp; Services → Credentials → Create Credentials → OAuth client ID</b>-তে গিয়ে Application type হিসেবে <b>Web application</b> সিলেক্ট করুন।<br>
+          ৬) <b>Authorized JavaScript origins</b>-এ আপনি যেখান থেকে ফাইলটি খুলবেন সেই ঠিকানা যোগ করুন (যেমন: <b>http://localhost:8000</b> অথবা আপনার GitHub Pages ঠিকানা)।<br>
+          ৭) তৈরি হওয়া <b>Client ID</b> (যা <b>.apps.googleusercontent.com</b> দিয়ে শেষ হয়) কপি করে নিচের বক্সে বসিয়ে সংরক্ষণ করুন।
+        </div>
+      </details>
+
+      <div class="form-grid" style="grid-template-columns:2fr 1fr;">
+        <div class="field">
+          <label>Google OAuth Client ID</label>
+          <input type="text" id="googleClientIdInput" placeholder="xxxxxxxxxx.apps.googleusercontent.com">
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button class="btn secondary" id="saveClientIdBtn">💾 Client ID সংরক্ষণ করুন</button>
+        </div>
+      </div>
+
+      <div class="drive-status" id="driveStatusBox">
+        <span class="dot offline" id="driveStatusDot"></span>
+        <span id="driveStatusText">গুগল ড্রাইভের সাথে সংযুক্ত নেই</span>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn" id="driveConnectBtn">🔗 Google Drive সংযুক্ত করুন</button>
+        <button class="btn secondary" id="driveSyncNowBtn" disabled>⬆️ এখনই সিঙ্ক করুন</button>
+        <button class="btn secondary" id="driveRestoreBtn" disabled>⬇️ ড্রাইভ থেকে পুনরুদ্ধার করুন</button>
+        <button class="btn danger" id="driveDisconnectBtn" disabled>❌ সংযোগ বিচ্ছিন্ন করুন</button>
+      </div>
+      <label class="muted" style="display:flex;align-items:center;gap:6px;margin-top:12px;">
+        <input type="checkbox" id="autoSyncToggle" class="order-check" checked>
+        প্রতিটি পরিবর্তনের পর স্বয়ংক্রিয়ভাবে ড্রাইভে সিঙ্ক করুন
+      </label>
+    </div>
+
+    <div class="card">
+      <h2>দোকানের তথ্য (রসিদে প্রদর্শিত হবে)</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label>দোকানের নাম</label>
+          <input type="text" id="shopNameInput">
+        </div>
+        <div class="field">
+          <label>প্রোপ্রাইটর</label>
+          <input type="text" id="shopOwnerInput">
+        </div>
+        <div class="field">
+          <label>ঠিকানা</label>
+          <input type="text" id="shopAddressInput">
+        </div>
+        <div class="field">
+          <label>মোবাইল</label>
+          <input type="text" id="shopMobileInput">
+        </div>
+      </div>
+      <div class="actions-row">
+        <button class="btn" id="saveShopInfoBtn">💾 তথ্য সংরক্ষণ করুন</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="page-footer">
+  © রমজান কম্পিউটার এন্ড ডিজিটাল সার্ভিস হাব — সম্পূর্ণ অফলাইন সফটওয়্যার, সকল ডাটা আপনার ব্রাউজারে সুরক্ষিত থাকে।
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ========================= DATA LAYER ========================= */
+const DB_KEY = "rcds_shop_data_v1";
+
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(DB_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){ console.error("DB পড়তে সমস্যা:", e); }
+  return {
+    services: [],
+    expenses: [],
+    inventory: [],
+    orders: [],
+    walletTx: [],
+    wallet: { cash:0, bkash:0, nagad:0, rocket:0 },
+    shopInfo: {
+      name: "রমজান কম্পিউটার এন্ড ডিজিটাল সার্ভিস হাব",
+      owner: "মোঃ রমজান আলী",
+      address: "ইসলামনগর বাজার, সিংগাইর, মানিকগঞ্জ",
+      mobile: "01992810947"
+    }
+  };
+}
+function saveDB(){
+  localStorage.setItem(DB_KEY, JSON.stringify(DB));
+  scheduleAutoSync();
+}
+let DB = loadDB();
+if(!DB.wallet) DB.wallet = {cash:0,bkash:0,nagad:0,rocket:0};
+if(!DB.walletTx) DB.walletTx = [];
+if(!DB.inventory) DB.inventory = [];
+if(!DB.orders) DB.orders = [];
+if(!DB.shopInfo) DB.shopInfo = {name:"রমজান কম্পিউটার এন্ড ডিজিটাল সার্ভিস হাব",owner:"মোঃ রমজান আলী",address:"ইসলামনগর বাজার, সিংগাইর, মানিকগঞ্জ",mobile:"01992810947"};
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function nowDateTimeBn(){
+  const d = new Date();
+  return d.toLocaleDateString("bn-BD") + " " + d.toLocaleTimeString("bn-BD");
+}
+function fmtMoney(n){
+  n = Number(n)||0;
+  return "৳ " + n.toLocaleString("bn-BD");
+}
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+/* ========================= TABS ========================= */
+document.querySelectorAll("nav.tabs button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".tabpage").forEach(p=>p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-"+btn.dataset.tab).classList.add("active");
+    if(btn.dataset.tab === "backup") fillShopInfoForm();
+  });
+});
+
+document.getElementById("todayDateDisplay").textContent = new Date().toLocaleDateString("bn-BD", {year:"numeric",month:"long",day:"numeric"});
+
+/* ========================= SERVICE ENTRY ========================= */
+const totalBillInput = document.getElementById("totalBill");
+const cashPaidInput = document.getElementById("cashPaid");
+const dueAmountInput = document.getElementById("dueAmount");
+
+function recalcDue(){
+  const total = Number(totalBillInput.value)||0;
+  const paid = Number(cashPaidInput.value)||0;
+  let due = total - paid;
+  if(due < 0) due = 0;
+  dueAmountInput.value = due.toLocaleString("bn-BD");
+}
+totalBillInput.addEventListener("input", recalcDue);
+cashPaidInput.addEventListener("input", recalcDue);
+
+document.getElementById("serviceForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  const total = Number(totalBillInput.value)||0;
+  const paid = Number(cashPaidInput.value)||0;
+  let due = total - paid;
+  if(due < 0) due = 0;
+  const method = document.getElementById("paymentMethod").value;
+
+  const entry = {
+    id: uid(),
+    date: todayStr(),
+    dateTime: nowDateTimeBn(),
+    name: document.getElementById("custName").value.trim(),
+    mobile: document.getElementById("custMobile").value.trim(),
+    serviceType: document.getElementById("serviceType").value,
+    desc: document.getElementById("workDesc").value.trim(),
+    totalBill: total,
+    cashPaid: paid,
+    due: due,
+    method: method
+  };
+  DB.services.unshift(entry);
+
+  // ওয়ালেটে টাকা যোগ (যদি পরিশোধ হয়ে থাকে এবং মেথড নির্দিষ্ট থাকে)
+  if(paid > 0 && method !== "none" && DB.wallet.hasOwnProperty(method)){
+    DB.wallet[method] += paid;
+    DB.walletTx.unshift({
+      id: uid(), date: todayStr(), dateTime: nowDateTimeBn(),
+      method: method, type:"in", amount: paid,
+      note: "সার্ভিস এন্ট্রি: " + entry.name + " (" + entry.serviceType + ")",
+      autoFromService: entry.id
+    });
+  }
+
+  saveDB();
+  this.reset();
+  dueAmountInput.value = "০";
+  renderAll();
+  toast("✅ এন্ট্রি সফলভাবে সংরক্ষিত হয়েছে!");
+});
+
+function methodLabel(m){
+  return {cash:"ক্যাশ", bkash:"বিকাশ", nagad:"নগদ", rocket:"রকেট", none:"পরিশোধ হয়নি"}[m] || m;
+}
+
+function deleteService(id){
+  if(!confirm("আপনি কি নিশ্চিত এই এন্ট্রি মুছে ফেলতে চান?")) return;
+  const entry = DB.services.find(s=>s.id===id);
+  DB.services = DB.services.filter(s=>s.id!==id);
+  // সংশ্লিষ্ট অটো ওয়ালেট ট্রানজেকশনও রিভার্স করা
+  if(entry){
+    const relatedTx = DB.walletTx.find(t=>t.autoFromService===id);
+    if(relatedTx && DB.wallet.hasOwnProperty(relatedTx.method)){
+      DB.wallet[relatedTx.method] -= relatedTx.amount;
+    }
+    DB.walletTx = DB.walletTx.filter(t=>t.autoFromService!==id);
+  }
+  saveDB();
+  renderAll();
+  toast("এন্ট্রি মুছে ফেলা হয়েছে");
+}
+
+function renderServiceTables(searchTerm){
+  const tbodyAll = document.getElementById("allEntriesTableBody");
+  const tbodyDash = document.getElementById("dashboardTableBody");
+  tbodyAll.innerHTML = "";
+  tbodyDash.innerHTML = "";
+
+  let list = DB.services;
+  if(searchTerm){
+    const q = searchTerm.toLowerCase();
+    list = list.filter(s => (s.name+s.mobile+s.desc+s.serviceType).toLowerCase().includes(q));
+  }
+
+  document.getElementById("entryCount").textContent = DB.services.length.toLocaleString("bn-BD");
+
+  if(list.length === 0){
+    tbodyAll.innerHTML = '<tr><td colspan="10" class="empty-row">কোনো এন্ট্রি পাওয়া যায়নি। উপরের ফর্ম থেকে নতুন এন্ট্রি করুন।</td></tr>';
+  }
+
+  list.forEach(s=>{
+    const statusTag = s.due > 0 ? `<span class="tag due">বাকি</span>` : `<span class="tag paid">পরিশোধিত</span>`;
+    const rowAll = document.createElement("tr");
+    rowAll.innerHTML = `
+      <td>${s.date}</td>
+      <td>${s.name}</td>
+      <td>${s.mobile||"-"}</td>
+      <td>${s.serviceType}</td>
+      <td style="text-align:right;max-width:220px;white-space:normal;">${s.desc||"-"}</td>
+      <td>${fmtMoney(s.totalBill)}</td>
+      <td>${fmtMoney(s.cashPaid)}</td>
+      <td>${fmtMoney(s.due)}</td>
+      <td>${methodLabel(s.method)}</td>
+      <td>
+        <button class="btn small secondary" onclick="printReceipt('${s.id}')">🖨️ রসিদ</button>
+        <button class="btn small danger" onclick="deleteService('${s.id}')">✕</button>
+      </td>`;
+    tbodyAll.appendChild(rowAll);
+  });
+
+  // ডাশবোর্ডে সর্বশেষ ১০টি
+  const dashList = DB.services.slice(0,10);
+  if(dashList.length === 0){
+    tbodyDash.innerHTML = '<tr><td colspan="9" class="empty-row">এখনো কোনো এন্ট্রি নেই।</td></tr>';
+  }
+  dashList.forEach(s=>{
+    const statusTag = s.due > 0 ? `<span class="tag due">বাকি</span>` : `<span class="tag paid">পরিশোধিত</span>`;
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${s.date}</td>
+      <td>${s.name}</td>
+      <td>${s.mobile||"-"}</td>
+      <td>${s.serviceType}</td>
+      <td>${fmtMoney(s.totalBill)}</td>
+      <td>${fmtMoney(s.cashPaid)}</td>
+      <td>${fmtMoney(s.due)}</td>
+      <td>${statusTag}</td>
+      <td><button class="btn small secondary" onclick="printReceipt('${s.id}')">🖨️</button></td>`;
+    tbodyDash.appendChild(row);
+  });
+}
+
+document.getElementById("dashSearch").addEventListener("input", function(){
+  renderServiceTables(this.value);
+});
+
+/* ========================= WALLET ========================= */
+document.getElementById("walletForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  const method = document.getElementById("walletMethod").value;
+  const type = document.getElementById("walletType").value;
+  const amount = Number(document.getElementById("walletAmount").value)||0;
+  const note = document.getElementById("walletNote").value.trim();
+
+  if(amount <= 0){ toast("⚠️ সঠিক পরিমাণ লিখুন"); return; }
+
+  if(type === "out" && DB.wallet[method] < amount){
+    if(!confirm("সতর্কতা: বর্তমান ব্যালেন্স থেকে বেশি উত্তোলন করা হচ্ছে। তবুও এগিয়ে যাবেন?")) return;
+  }
+
+  DB.wallet[method] += (type === "in" ? amount : -amount);
+  DB.walletTx.unshift({
+    id: uid(), date: todayStr(), dateTime: nowDateTimeBn(),
+    method, type, amount, note
+  });
+  saveDB();
+  this.reset();
+  renderAll();
+  toast("✅ ওয়ালেট ট্রানজেকশন সংরক্ষিত হয়েছে");
+});
+
+function deleteWalletTx(id){
+  const tx = DB.walletTx.find(t=>t.id===id);
+  if(!tx) return;
+  if(tx.autoFromService){
+    toast("⚠️ এই ট্রানজেকশনটি স্বয়ংক্রিয়ভাবে সার্ভিস এন্ট্রি থেকে হয়েছে, সার্ভিস এন্ট্রি মুছে বাতিল করুন।");
+    return;
+  }
+  if(!confirm("এই ট্রানজেকশনটি মুছে ফেলবেন?")) return;
+  DB.wallet[tx.method] -= (tx.type === "in" ? tx.amount : -tx.amount);
+  DB.walletTx = DB.walletTx.filter(t=>t.id!==id);
+  saveDB();
+  renderAll();
+  toast("ট্রানজেকশন মুছে ফেলা হয়েছে");
+}
+
+function renderWallet(){
+  document.getElementById("balCash").textContent = fmtMoney(DB.wallet.cash);
+  document.getElementById("balBkash").textContent = fmtMoney(DB.wallet.bkash);
+  document.getElementById("balNagad").textContent = fmtMoney(DB.wallet.nagad);
+  document.getElementById("balRocket").textContent = fmtMoney(DB.wallet.rocket);
+
+  const tbody = document.getElementById("walletTableBody");
+  tbody.innerHTML = "";
+  if(DB.walletTx.length === 0){
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-row">কোনো ট্রানজেকশন নেই।</td></tr>';
+    return;
+  }
+  DB.walletTx.forEach(t=>{
+    const row = document.createElement("tr");
+    const typeTag = t.type === "in" ? `<span class="tag paid">ইন</span>` : `<span class="tag due">আউট</span>`;
+    row.innerHTML = `
+      <td>${t.date}</td>
+      <td>${methodLabel(t.method)}</td>
+      <td>${typeTag}</td>
+      <td>${fmtMoney(t.amount)}</td>
+      <td style="text-align:right;white-space:normal;max-width:260px;">${t.note||"-"}</td>
+      <td><button class="btn small danger" onclick="deleteWalletTx('${t.id}')">✕</button></td>`;
+    tbody.appendChild(row);
+  });
+}
+
+/* ========================= EXPENSE ========================= */
+document.getElementById("expenseForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  const amount = Number(document.getElementById("expenseAmount").value)||0;
+  if(amount <= 0){ toast("⚠️ সঠিক পরিমাণ লিখুন"); return; }
+  DB.expenses.unshift({
+    id: uid(), date: todayStr(), dateTime: nowDateTimeBn(),
+    category: document.getElementById("expenseCategory").value,
+    amount,
+    note: document.getElementById("expenseNote").value.trim()
+  });
+  saveDB();
+  this.reset();
+  renderAll();
+  toast("✅ খরচ যোগ করা হয়েছে");
+});
+
+function deleteExpense(id){
+  if(!confirm("এই খরচের এন্ট্রি মুছে ফেলবেন?")) return;
+  DB.expenses = DB.expenses.filter(x=>x.id!==id);
+  saveDB();
+  renderAll();
+  toast("খরচ মুছে ফেলা হয়েছে");
+}
+
+function renderExpenses(){
+  const tbody = document.getElementById("expenseTableBody");
+  tbody.innerHTML = "";
+  if(DB.expenses.length === 0){
+    tbody.innerHTML = '<tr><td colspan="5" class="empty-row">কোনো খরচ যুক্ত করা হয়নি।</td></tr>';
+    return;
+  }
+  DB.expenses.forEach(x=>{
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${x.date}</td>
+      <td>${x.category}</td>
+      <td>${fmtMoney(x.amount)}</td>
+      <td style="text-align:right;white-space:normal;max-width:260px;">${x.note||"-"}</td>
+      <td><button class="btn small danger" onclick="deleteExpense('${x.id}')">✕</button></td>`;
+    tbody.appendChild(row);
+  });
+}
+
+/* ========================= INVENTORY ========================= */
+document.getElementById("inventoryForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  const name = document.getElementById("itemName").value.trim();
+  const qty = Number(document.getElementById("itemQty").value)||0;
+  const unit = document.getElementById("itemUnit").value.trim();
+  const min = Number(document.getElementById("itemMin").value)||0;
+
+  const existing = DB.inventory.find(i=>i.name.toLowerCase()===name.toLowerCase());
+  if(existing){
+    existing.qty = qty;
+    existing.unit = unit;
+    existing.min = min;
+  } else {
+    DB.inventory.push({ id: uid(), name, qty, unit, min });
+  }
+  saveDB();
+  this.reset();
+  document.getElementById("itemMin").value = 5;
+  renderInventory();
+  toast("✅ স্টক তথ্য সংরক্ষিত হয়েছে");
+});
+
+function deleteInventory(id){
+  if(!confirm("এই স্টক আইটেম মুছে ফেলবেন?")) return;
+  DB.inventory = DB.inventory.filter(i=>i.id!==id);
+  saveDB();
+  renderInventory();
+}
+
+function renderInventory(){
+  const tbody = document.getElementById("inventoryTableBody");
+  tbody.innerHTML = "";
+  if(DB.inventory.length === 0){
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-row">কোনো স্টক আইটেম যুক্ত করা হয়নি।</td></tr>';
+    return;
+  }
+  DB.inventory.forEach(i=>{
+    const low = i.qty <= i.min;
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${i.name}</td>
+      <td>${i.qty.toLocaleString("bn-BD")}</td>
+      <td>${i.unit}</td>
+      <td>${i.min.toLocaleString("bn-BD")}</td>
+      <td>${low ? '<span class="tag due">কম স্টক!</span>' : '<span class="tag paid">সন্তোষজনক</span>'}</td>
+      <td><button class="btn small danger" onclick="deleteInventory('${i.id}')">✕</button></td>`;
+    tbody.appendChild(row);
+  });
+}
+
+/* ========================= WORK ORDERS ========================= */
+let currentOrderFilter = "all";
+
+document.getElementById("orderForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  const desc = document.getElementById("orderDesc").value.trim();
+  if(!desc){ toast("⚠️ কাজের বিবরণ লিখুন"); return; }
+  DB.orders.unshift({
+    id: uid(),
+    createdDate: todayStr(),
+    createdDateTime: nowDateTimeBn(),
+    customerName: document.getElementById("orderCustName").value.trim(),
+    mobile: document.getElementById("orderMobile").value.trim(),
+    desc: desc,
+    deliveryDate: document.getElementById("orderDeliveryDate").value,
+    priority: document.getElementById("orderPriority").value,
+    status: "pending",
+    doneDateTime: null
+  });
+  saveDB();
+  this.reset();
+  renderOrders();
+  toast("✅ কাজের অর্ডার যুক্ত হয়েছে");
+});
+
+function toggleOrderDone(id){
+  const o = DB.orders.find(x=>x.id===id);
+  if(!o) return;
+  o.status = (o.status === "done") ? "pending" : "done";
+  o.doneDateTime = (o.status === "done") ? nowDateTimeBn() : null;
+  saveDB();
+  renderOrders();
+  toast(o.status === "done" ? "✅ কাজটি সম্পন্ন হিসেবে চিহ্নিত হয়েছে" : "কাজটি আবার বাকি হিসেবে চিহ্নিত হয়েছে");
+}
+
+function deleteOrder(id){
+  if(!confirm("এই অর্ডারটি তালিকা থেকে মুছে ফেলবেন?")) return;
+  DB.orders = DB.orders.filter(o=>o.id!==id);
+  saveDB();
+  renderOrders();
+  toast("অর্ডার মুছে ফেলা হয়েছে");
+}
+
+document.getElementById("orderFilterBtns").addEventListener("click", function(e){
+  const btn = e.target.closest("button[data-filter]");
+  if(!btn) return;
+  currentOrderFilter = btn.dataset.filter;
+  this.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  renderOrders();
+});
+
+function priorityTag(p){
+  return p === "urgent" ? '<span class="tag urgent">জরুরি</span>' : '<span class="tag normal">সাধারণ</span>';
+}
+
+function renderOrders(){
+  const tbody = document.getElementById("ordersTableBody");
+  tbody.innerHTML = "";
+
+  // পেন্ডিং অর্ডার সংখ্যা ব্যাজে দেখানো
+  const pendingCount = DB.orders.filter(o=>o.status==="pending").length;
+  const badge = document.getElementById("navOrderBadge");
+  if(pendingCount > 0){
+    badge.style.display = "inline-block";
+    badge.textContent = pendingCount.toLocaleString("bn-BD");
+  } else {
+    badge.style.display = "none";
+  }
+
+  let list = DB.orders.slice();
+  if(currentOrderFilter === "pending") list = list.filter(o=>o.status==="pending");
+  else if(currentOrderFilter === "urgent") list = list.filter(o=>o.priority==="urgent" && o.status==="pending");
+  else if(currentOrderFilter === "done") list = list.filter(o=>o.status==="done");
+
+  // বাকি থাকা কাজ উপরে, তার মধ্যে জরুরি সবার আগে; সম্পন্ন কাজ সবার নিচে
+  list.sort((a,b)=>{
+    if(a.status !== b.status) return a.status === "pending" ? -1 : 1;
+    if(a.priority !== b.priority) return a.priority === "urgent" ? -1 : 1;
+    return 0;
+  });
+
+  if(list.length === 0){
+    tbody.innerHTML = '<tr><td colspan="9" class="empty-row">এই তালিকায় কোনো কাজের অর্ডার নেই।</td></tr>';
+    return;
+  }
+
+  list.forEach(o=>{
+    const row = document.createElement("tr");
+    if(o.status === "done") row.classList.add("order-done");
+    const statusTag = o.status === "done" ? '<span class="tag done">সম্পন্ন</span>' : '<span class="tag pending">বাকি আছে</span>';
+    row.innerHTML = `
+      <td><input type="checkbox" class="order-check" ${o.status==="done"?"checked":""} onchange="toggleOrderDone('${o.id}')"></td>
+      <td>${o.createdDate}</td>
+      <td>${o.customerName||"-"}</td>
+      <td>${o.mobile||"-"}</td>
+      <td class="order-desc" style="text-align:right;white-space:normal;max-width:260px;">${o.desc}</td>
+      <td>${o.deliveryDate||"-"}</td>
+      <td>${priorityTag(o.priority)}</td>
+      <td>${statusTag}</td>
+      <td><button class="btn small danger" onclick="deleteOrder('${o.id}')">✕</button></td>`;
+    tbody.appendChild(row);
+  });
+}
+
+/* ========================= DASHBOARD STATS ========================= */
+function renderStats(){
+  const today = todayStr();
+  const todayServices = DB.services.filter(s=>s.date===today);
+  const todaySale = todayServices.reduce((a,s)=>a+s.totalBill,0);
+  const todayCash = todayServices.reduce((a,s)=>a+s.cashPaid,0);
+  const totalDue = DB.services.reduce((a,s)=>a+s.due,0);
+  const todayExpense = DB.expenses.filter(x=>x.date===today).reduce((a,x)=>a+x.amount,0);
+
+  document.getElementById("statTodaySale").textContent = fmtMoney(todaySale);
+  document.getElementById("statTodayCash").textContent = fmtMoney(todayCash);
+  document.getElementById("statTotalDue").textContent = fmtMoney(totalDue);
+  document.getElementById("statTodayExpense").textContent = fmtMoney(todayExpense);
+}
+
+/* ========================= PRINT RECEIPT ========================= */
+function printReceipt(id){
+  const s = DB.services.find(x=>x.id===id);
+  if(!s) return;
+  const info = DB.shopInfo;
+  const win = window.open("", "_blank", "width=420,height=650");
+  win.document.write(`
+    <html><head><title>ক্যাশ মেমো</title>
+    <meta charset="UTF-8">
+    <style>
+      body{font-family:'Courier New',monospace;padding:10px;color:#000;}
+      .center{text-align:center;}
+      hr{border:none;border-top:1px dashed #000;margin:8px 0;}
+      table{width:100%;font-size:13px;border-collapse:collapse;}
+      td{padding:3px 0;}
+      .right{text-align:right;}
+      h2{margin:4px 0;font-size:18px;}
+      .small{font-size:11px;}
+    </style>
+    </head><body onload="window.print()">
+      <div class="center">
+        <h2>${info.name}</h2>
+        <div class="small">প্রোপ্রা: ${info.owner}</div>
+        <div class="small">${info.address}</div>
+        <div class="small">মোবাইল: ${info.mobile}</div>
+      </div>
+      <hr>
+      <div class="small">রসিদ নং: ${s.id.toUpperCase()}</div>
+      <div class="small">তারিখ: ${s.dateTime || s.date}</div>
+      <hr>
+      <table>
+        <tr><td>কাস্টমার</td><td class="right">${s.name}</td></tr>
+        <tr><td>মোবাইল</td><td class="right">${s.mobile||"-"}</td></tr>
+        <tr><td>সেবা</td><td class="right">${s.serviceType}</td></tr>
+      </table>
+      <hr>
+      <div class="small">বিবরণ: ${s.desc||"-"}</div>
+      <hr>
+      <table>
+        <tr><td>মোট বিল</td><td class="right">${fmtMoney(s.totalBill)}</td></tr>
+        <tr><td>পরিশোধ (${methodLabel(s.method)})</td><td class="right">${fmtMoney(s.cashPaid)}</td></tr>
+        <tr><td><b>বাকি</b></td><td class="right"><b>${fmtMoney(s.due)}</b></td></tr>
+      </table>
+      <hr>
+      <div class="center small">ধন্যবাদ, আমাদের সাথে থাকুন।</div>
+      <div class="center small">এই রসিদটি সংরক্ষণ করুন।</div>
+    </body></html>
+  `);
+  win.document.close();
+}
+
+/* ========================= SHOP INFO ========================= */
+function fillShopInfoForm(){
+  document.getElementById("shopNameInput").value = DB.shopInfo.name;
+  document.getElementById("shopOwnerInput").value = DB.shopInfo.owner;
+  document.getElementById("shopAddressInput").value = DB.shopInfo.address;
+  document.getElementById("shopMobileInput").value = DB.shopInfo.mobile;
+}
+document.getElementById("saveShopInfoBtn").addEventListener("click", function(){
+  DB.shopInfo = {
+    name: document.getElementById("shopNameInput").value.trim(),
+    owner: document.getElementById("shopOwnerInput").value.trim(),
+    address: document.getElementById("shopAddressInput").value.trim(),
+    mobile: document.getElementById("shopMobileInput").value.trim()
+  };
+  saveDB();
+  document.querySelector(".shop-name").textContent = DB.shopInfo.name;
+  document.querySelector(".shop-sub").textContent =
+    "প্রোপ্রা: "+DB.shopInfo.owner+" | "+DB.shopInfo.address+" | "+DB.shopInfo.mobile;
+  toast("✅ দোকানের তথ্য সংরক্ষিত হয়েছে");
+});
+
+/* ========================= BACKUP / RESTORE ========================= */
+document.getElementById("exportBtn").addEventListener("click", function(){
+  const dataStr = JSON.stringify(DB, null, 2);
+  const blob = new Blob([dataStr], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "rcds_backup_" + todayStr() + ".json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast("⬇️ ব্যাকআপ ফাইল ডাউনলোড হয়েছে");
+});
+
+document.getElementById("importFile").addEventListener("change", function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt){
+    try{
+      const imported = JSON.parse(evt.target.result);
+      if(!imported.services){ throw new Error("অবৈধ ফরম্যাট"); }
+      if(!confirm("সতর্কতা: বর্তমান সকল ডাটা মুছে ইমপোর্ট করা ডাটা দিয়ে প্রতিস্থাপিত হবে। আপনি কি নিশ্চিত?")) return;
+      DB = imported;
+      if(!DB.wallet) DB.wallet = {cash:0,bkash:0,nagad:0,rocket:0};
+      if(!DB.walletTx) DB.walletTx = [];
+      if(!DB.inventory) DB.inventory = [];
+      if(!DB.orders) DB.orders = [];
+      if(!DB.shopInfo) DB.shopInfo = {name:"রমজান কম্পিউটার এন্ড ডিজিটাল সার্ভিস হাব",owner:"মোঃ রমজান আলী",address:"ইসলামনগর বাজার, সিংগাইর, মানিকগঞ্জ",mobile:"01992810947"};
+      saveDB();
+      renderAll();
+      document.querySelector(".shop-name").textContent = DB.shopInfo.name;
+      document.querySelector(".shop-sub").textContent =
+        "প্রোপ্রা: "+DB.shopInfo.owner+" | "+DB.shopInfo.address+" | "+DB.shopInfo.mobile;
+      toast("✅ ডাটা সফলভাবে ইমপোর্ট হয়েছে");
+    }catch(err){
+      alert("ফাইলটি পড়তে সমস্যা হয়েছে। সঠিক ব্যাকআপ (.json) ফাইল নির্বাচন করুন।");
+      console.error(err);
+    }
+    e.target.value = "";
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById("resetAllBtn").addEventListener("click", function(){
+  if(!confirm("⚠️ সতর্কতা: এটি সকল সার্ভিস এন্ট্রি, ওয়ালেট, খরচ ও স্টকের তথ্য স্থায়ীভাবে মুছে ফেলবে। এগিয়ে যাওয়ার আগে ব্যাকআপ নিয়ে নিন। আপনি কি নিশ্চিত?")) return;
+  if(!confirm("এটি চূড়ান্ত সতর্কতা। সত্যিই সব মুছে ফেলতে চান?")) return;
+  localStorage.removeItem(DB_KEY);
+  DB = loadDB();
+  saveDB();
+  renderAll();
+  toast("🗑️ সকল ডাটা মুছে ফেলা হয়েছে");
+});
+
+/* ========================= GOOGLE DRIVE AUTO-BACKUP ========================= */
+let driveAccessToken = null;
+let driveConnected = false;
+let tokenClient = null;
+let autoSyncTimer = null;
+
+function updateDriveStatus(state, text){
+  const dot = document.getElementById("driveStatusDot");
+  const txt = document.getElementById("driveStatusText");
+  dot.className = "dot " + state;
+  txt.textContent = text;
+}
+
+document.getElementById("googleClientIdInput").value = localStorage.getItem("rcds_google_client_id") || "";
+
+document.getElementById("saveClientIdBtn").addEventListener("click", function(){
+  const val = document.getElementById("googleClientIdInput").value.trim();
+  if(!val){ toast("⚠️ Client ID লিখুন"); return; }
+  localStorage.setItem("rcds_google_client_id", val);
+  tokenClient = null; // নতুন Client ID দিয়ে পুনরায় ইনিশিয়ালাইজ হবে
+  toast("✅ Client ID সংরক্ষিত হয়েছে");
+});
+
+function initTokenClientIfNeeded(){
+  const clientId = localStorage.getItem("rcds_google_client_id");
+  if(!clientId){
+    alert("প্রথমে উপরে আপনার Google OAuth Client ID বসিয়ে সংরক্ষণ করুন। সেটআপের ধাপগুলো উপরের 'প্রথমবার সেটআপ' অংশে দেওয়া আছে।");
+    return null;
+  }
+  if(typeof google === "undefined" || !google.accounts || !google.accounts.oauth2){
+    alert("গুগলের লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজ রিলোড করুন।");
+    return null;
+  }
+  if(!tokenClient || tokenClient._loadedClientId !== clientId){
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: "https://www.googleapis.com/auth/drive.file",
+      callback: (resp)=>{
+        if(resp.error){
+          updateDriveStatus("offline", "সংযোগ ব্যর্থ হয়েছে: " + resp.error);
+          return;
+        }
+        driveAccessToken = resp.access_token;
+        driveConnected = true;
+        document.getElementById("driveSyncNowBtn").disabled = false;
+        document.getElementById("driveRestoreBtn").disabled = false;
+        document.getElementById("driveDisconnectBtn").disabled = false;
+        updateDriveStatus("online", "সংযুক্ত ✅ — সিঙ্ক করা হচ্ছে...");
+        syncToDrive();
+      }
+    });
+    tokenClient._loadedClientId = clientId;
+  }
+  return tokenClient;
+}
+
+document.getElementById("driveConnectBtn").addEventListener("click", function(){
+  const tc = initTokenClientIfNeeded();
+  if(tc) tc.requestAccessToken({ prompt: "consent" });
+});
+
+function driveApiFetch(url, options){
+  options = options || {};
+  options.headers = Object.assign({}, options.headers, { Authorization: "Bearer " + driveAccessToken });
+  return fetch(url, options);
+}
+
+async function findDriveFileId(){
+  let fileId = localStorage.getItem("rcds_drive_file_id");
+  if(fileId) return fileId;
+  const q = encodeURIComponent("name='rcds_shop_backup.json' and trashed=false");
+  const res = await driveApiFetch("https://www.googleapis.com/drive/v3/files?q=" + q + "&spaces=drive&fields=files(id,name)");
+  const data = await res.json();
+  if(data.files && data.files.length > 0){
+    fileId = data.files[0].id;
+    localStorage.setItem("rcds_drive_file_id", fileId);
+    return fileId;
+  }
+  return null;
+}
+
+async function syncToDrive(){
+  if(!driveAccessToken) return;
+  updateDriveStatus("syncing", "সিঙ্ক হচ্ছে...");
+  try{
+    let fileId = await findDriveFileId();
+    const metadata = { name: "rcds_shop_backup.json", mimeType: "application/json" };
+    const content = JSON.stringify(DB);
+    const boundary = "rcds_boundary_" + Date.now();
+    const body =
+      "--" + boundary + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify(fileId ? {} : metadata) + "\r\n" +
+      "--" + boundary + "\r\nContent-Type: application/json\r\n\r\n" + content + "\r\n" +
+      "--" + boundary + "--";
+
+    let url, method;
+    if(fileId){
+      url = "https://www.googleapis.com/upload/drive/v3/files/" + fileId + "?uploadType=multipart";
+      method = "PATCH";
+    } else {
+      url = "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
+      method = "POST";
+    }
+
+    const res = await driveApiFetch(url, {
+      method,
+      headers: { "Content-Type": "multipart/related; boundary=" + boundary },
+      body
+    });
+
+    if(res.status === 401){
+      driveAccessToken = null;
+      driveConnected = false;
+      updateDriveStatus("offline", "টোকেনের মেয়াদ শেষ হয়ে গেছে, আবার সংযুক্ত করুন");
+      document.getElementById("driveSyncNowBtn").disabled = true;
+      document.getElementById("driveRestoreBtn").disabled = true;
+      return;
+    }
+
+    const data = await res.json();
+    if(data.id){
+      localStorage.setItem("rcds_drive_file_id", data.id);
+      const now = new Date().toLocaleTimeString("bn-BD");
+      updateDriveStatus("online", "সংযুক্ত ✅ — সর্বশেষ সিঙ্ক: " + now);
+    } else {
+      updateDriveStatus("offline", "সিঙ্ক ব্যর্থ হয়েছে, আবার চেষ্টা করুন");
+    }
+  }catch(err){
+    console.error(err);
+    updateDriveStatus("offline", "সিঙ্ক ব্যর্থ হয়েছে: নেটওয়ার্ক সমস্যা");
+  }
+}
+
+function scheduleAutoSync(){
+  if(!driveConnected) return;
+  const toggle = document.getElementById("autoSyncToggle");
+  if(!toggle || !toggle.checked) return;
+  clearTimeout(autoSyncTimer);
+  autoSyncTimer = setTimeout(syncToDrive, 2500);
+}
+
+document.getElementById("driveSyncNowBtn").addEventListener("click", function(){
+  if(!driveAccessToken){ toast("⚠️ প্রথমে গুগল ড্রাইভ সংযুক্ত করুন"); return; }
+  syncToDrive();
+});
+
+document.getElementById("driveRestoreBtn").addEventListener("click", async function(){
+  if(!driveAccessToken){ toast("⚠️ প্রথমে গুগল ড্রাইভ সংযুক্ত করুন"); return; }
+  try{
+    const fileId = await findDriveFileId();
+    if(!fileId){ toast("⚠️ ড্রাইভে কোনো ব্যাকআপ ফাইল পাওয়া যায়নি"); return; }
+    if(!confirm("সতর্কতা: বর্তমান সকল ডাটা মুছে ড্রাইভের ব্যাকআপ দিয়ে প্রতিস্থাপিত হবে। আপনি কি নিশ্চিত?")) return;
+    const res = await driveApiFetch("https://www.googleapis.com/drive/v3/files/" + fileId + "?alt=media");
+    const imported = await res.json();
+    if(!imported.services){ throw new Error("অবৈধ ব্যাকআপ ফরম্যাট"); }
+    DB = imported;
+    if(!DB.wallet) DB.wallet = {cash:0,bkash:0,nagad:0,rocket:0};
+    if(!DB.walletTx) DB.walletTx = [];
+    if(!DB.inventory) DB.inventory = [];
+    if(!DB.orders) DB.orders = [];
+    if(!DB.shopInfo) DB.shopInfo = {name:"রমজান কম্পিউটার এন্ড ডিজিটাল সার্ভিস হাব",owner:"মোঃ রমজান আলী",address:"ইসলামনগর বাজার, সিংগাইর, মানিকগঞ্জ",mobile:"01992810947"};
+    localStorage.setItem(DB_KEY, JSON.stringify(DB)); // অটো-সিঙ্ক পুনরায় ট্রিগার না করে সরাসরি লোকালি সেভ
+    renderAll();
+    document.querySelector(".shop-name").textContent = DB.shopInfo.name;
+    document.querySelector(".shop-sub").textContent =
+      "প্রোপ্রা: " + DB.shopInfo.owner + " | " + DB.shopInfo.address + " | " + DB.shopInfo.mobile;
+    toast("✅ ড্রাইভ থেকে ডাটা পুনরুদ্ধার হয়েছে");
+  }catch(err){
+    console.error(err);
+    alert("ড্রাইভ থেকে পুনরুদ্ধার করতে সমস্যা হয়েছে। ফাইলটি সঠিক আছে কিনা যাচাই করুন।");
+  }
+});
+
+document.getElementById("driveDisconnectBtn").addEventListener("click", function(){
+  if(driveAccessToken && typeof google !== "undefined" && google.accounts && google.accounts.oauth2){
+    google.accounts.oauth2.revoke(driveAccessToken, function(){});
+  }
+  driveAccessToken = null;
+  driveConnected = false;
+  document.getElementById("driveSyncNowBtn").disabled = true;
+  document.getElementById("driveRestoreBtn").disabled = true;
+  document.getElementById("driveDisconnectBtn").disabled = true;
+  updateDriveStatus("offline", "গুগল ড্রাইভের সাথে সংযুক্ত নেই");
+  toast("সংযোগ বিচ্ছিন্ন করা হয়েছে");
+});
+
+/* ========================= INIT ========================= */
+function renderAll(){
+  renderStats();
+  renderServiceTables(document.getElementById("dashSearch").value);
+  renderWallet();
+  renderExpenses();
+  renderInventory();
+  renderOrders();
+}
+fillShopInfoForm();
+document.querySelector(".shop-name").textContent = DB.shopInfo.name;
+document.querySelector(".shop-sub").textContent =
+  "প্রোপ্রা: "+DB.shopInfo.owner+" | "+DB.shopInfo.address+" | "+DB.shopInfo.mobile;
+renderAll();
+</script>
+</body>
+</html>
